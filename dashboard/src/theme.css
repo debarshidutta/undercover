@@ -1,0 +1,690 @@
+﻿*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  overflow-x: hidden;
+}
+[data-theme] {
+  --transition-speed: 0.25s;
+  --pill-transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  --kpi-waiting: #059669;
+  --kpi-progress: #f59e0b;
+  --kpi-resolved: #0284c7;
+}
+
+[data-theme="light"] {
+  --bg-canvas: #f6f8fa;
+  --bg-card: #ffffff;
+  --bg-card-subtle: #f8fafc;
+  --text-primary: #090d16;
+  --text-secondary: #64748b;
+  --border-subtle: #e2e8f0;
+  --card-glow: 0 4px 20px rgba(15, 23, 42, 0.04);
+  --kpi-intake: #090d16;
+}
+
+[data-theme="midnight"] {
+  --bg-canvas: #090d16;
+  --bg-card: linear-gradient(
+    180deg,
+    rgba(30, 41, 59, 0.94),
+    rgba(15, 23, 42, 0.98)
+  );
+  --bg-card-subtle: rgba(15, 23, 42, 0.92);
+  --text-primary: #ffffff;
+  --text-secondary: #94a3b8;
+  --border-subtle: rgba(6, 214, 160, 0.24);
+  --card-glow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.15), 0 0 36px rgba(6, 214, 160, 0.22),
+    0 10px 30px rgba(0, 0, 0, 0.45);
+  --kpi-intake: #ffffff;
+  --kpi-resolved: #38bdf8;
+}
+
+[data-theme="slate"] {
+  --bg-canvas: #111827;
+  --bg-card: linear-gradient(
+    180deg,
+    rgba(30, 41, 59, 0.94),
+    rgba(15, 23, 42, 0.98)
+  );
+  --bg-card-subtle: rgba(15, 23, 42, 0.92);
+  --text-primary: #ffffff;
+  --text-secondary: #94a3b8;
+  --border-subtle: rgba(6, 214, 160, 0.24);
+  --card-glow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.15), 0 0 36px rgba(6, 214, 160, 0.22),
+    0 10px 30px rgba(0, 0, 0, 0.4);
+  --kpi-intake: #ffffff;
+  --kpi-resolved: #38bdf8;
+}
+
+body {
+  margin: 0;
+  font-family:
+    "Instrument Sans",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.uc-card,
+.uc-kpi-card,
+table,
+.uc-detail-card {
+  background: var(--bg-card);
+  background-color: var(
+    --bg-card
+  ) !important; /* Fallback and override for legacy inline styles */
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-subtle) !important;
+  box-shadow: var(--card-glow) !important;
+  transition:
+    background var(--transition-speed) ease,
+    border var(--transition-speed) ease,
+    box-shadow var(--transition-speed) ease;
+}
+
+[data-theme="midnight"] table,
+[data-theme="slate"] table {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+tbody tr {
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease !important;
+}
+
+[data-theme="light"] tbody tr:hover {
+  background-color: #f1f5f9 !important;
+}
+
+[data-theme="midnight"] tbody tr:hover,
+[data-theme="slate"] tbody tr:hover {
+  background-color: rgba(56, 189, 248, 0.08) !important;
+  box-shadow: inset 4px 0 0 0 var(--kpi-resolved) !important;
+}
+
+.uc-filter-pill {
+  transition: var(--pill-transition) !important;
+  font-weight: 600 !important;
+  border: none !important;
+}
+
+.uc-filter-pill[data-active="true"] {
+  background: #ffffff !important;
+  color: #000000 !important;
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.85) !important;
+}
+
+.uc-filter-pill[data-active="false"]:hover {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  color: #000000 !important;
+  box-shadow: inset 0 0 18px 6px #ffffff !important;
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(6, 214, 160, 0.6);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 6px rgba(6, 214, 160, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(6, 214, 160, 0);
+  }
+}
+
+/* Crisp bold table headers & aligned zero-snap GPU row hover transitions */
+div:has(> table) {
+  overflow-x: hidden !important;
+}
+table {
+  position: relative;
+}
+
+table thead th {
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+}
+
+table tbody tr {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+table tbody tr td:first-child {
+  position: relative !important;
+}
+
+table tbody tr td:first-child::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+table tbody tr td:first-child::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  opacity: 0;
+  transform: scaleY(0.35);
+  pointer-events: none;
+  will-change: opacity, transform;
+  transition:
+    opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+table tbody tr:hover td:first-child::before {
+  opacity: 1;
+}
+
+table tbody tr:hover td:first-child::after {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+[data-theme="light"] table tbody tr td:first-child::before {
+  background: linear-gradient(
+    90deg,
+    rgba(15, 23, 42, 0.065) 0%,
+    rgba(15, 23, 42, 0.025) 100%
+  );
+}
+
+[data-theme="light"] table tbody tr td:first-child::after {
+  background-color: #475569;
+}
+
+[data-theme="midnight"] table tbody tr td:first-child::before,
+[data-theme="slate"] table tbody tr td:first-child::before {
+  background: linear-gradient(
+    90deg,
+    rgba(56, 189, 248, 0.14) 0%,
+    rgba(6, 214, 160, 0.05) 100%
+  );
+}
+
+[data-theme="midnight"] table tbody tr td:first-child::after,
+[data-theme="slate"] table tbody tr td:first-child::after {
+  background-color: #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+}
+
+/* Ensure long summaries in the last column always wrap cleanly instead of clipping */
+table tbody td:last-child,
+table tbody td:last-child span {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+  max-width: none !important;
+  line-height: 1.45 !important;
+}
+
+/* Split the 4 KPI metrics into 4 separate standalone glass cards */
+.uc-kpi-card {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+.uc-kpi-card > div {
+  gap: 1.15rem !important;
+}
+
+.uc-kpi-card > div > :is(div, button) {
+  border-radius: 14px !important;
+  padding: 1.35rem 1.55rem !important;
+  transition:
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.uc-kpi-card > div > :is(div, button):hover {
+  transform: translateY(-2px);
+}
+
+[data-theme="light"] .uc-kpi-card > div > :is(div, button) {
+  background-color: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05) !important;
+}
+
+[data-theme="midnight"] .uc-kpi-card > div > :is(div, button) {
+  background: linear-gradient(
+    180deg,
+    rgba(17, 24, 39, 0.95) 0%,
+    rgba(11, 17, 32, 0.99) 100%
+  ) !important;
+  border: 1px solid rgba(56, 189, 248, 0.26) !important;
+  box-shadow:
+    0 0 26px rgba(14, 165, 233, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+}
+
+[data-theme="slate"] .uc-kpi-card > div > :is(div, button) {
+  background: linear-gradient(
+    180deg,
+    rgba(30, 41, 59, 0.95) 0%,
+    rgba(15, 23, 42, 0.99) 100%
+  ) !important;
+  border: 1px solid rgba(6, 214, 160, 0.28) !important;
+  box-shadow:
+    0 0 26px rgba(6, 214, 160, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Hand pointer cursor on claim rows + radiant hover aura on each KPI card */
+table tbody tr,
+table tbody tr * {
+  cursor: pointer !important;
+}
+
+.uc-kpi-card > div > :is(div, button),
+.uc-kpi-card > div > :is(div, button) * {
+  cursor: pointer !important;
+  transition:
+    transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.32s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+[data-theme="light"] .uc-kpi-card > div > :is(div, button):hover {
+  transform: translateY(-3px) !important;
+  border-color: rgba(2, 132, 199, 0.42) !important;
+  box-shadow:
+    0 10px 28px rgba(2, 132, 199, 0.14),
+    0 0 18px rgba(14, 165, 233, 0.12) !important;
+}
+
+[data-theme="midnight"] .uc-kpi-card > div > :is(div, button):hover {
+  transform: translateY(-3px) !important;
+  border-color: rgba(56, 189, 248, 0.65) !important;
+  box-shadow:
+    0 0 36px rgba(56, 189, 248, 0.34),
+    0 0 14px rgba(6, 214, 160, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+[data-theme="slate"] .uc-kpi-card > div > :is(div, button):hover {
+  transform: translateY(-3px) !important;
+  border-color: rgba(6, 214, 160, 0.65) !important;
+  box-shadow:
+    0 0 36px rgba(6, 214, 160, 0.34),
+    0 0 14px rgba(56, 189, 248, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+/* Translucent glass vial tracks so 0% fill renders as a clear empty vial */
+[data-theme="light"] .uc-gel-vial {
+  background-color: rgba(15, 23, 42, 0.06) !important;
+  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08) !important;
+}
+
+[data-theme="midnight"] .uc-gel-vial,
+[data-theme="slate"] .uc-gel-vial {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* Interactive KPI Modal Popup & Open-Loop SVG Arc Ring */
+@keyframes kpiModalPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.uc-kpi-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(6, 12, 24, 0.62);
+  backdrop-filter: blur(8px);
+}
+
+.uc-kpi-modal-card {
+  width: 100%;
+  max-width: 560px;
+  border-radius: 18px;
+  padding: 1.75rem 1.85rem;
+  animation: kpiModalPopIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+}
+
+[data-theme="light"] .uc-kpi-modal-card {
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+}
+
+[data-theme="midnight"] .uc-kpi-modal-card {
+  background: linear-gradient(
+    180deg,
+    rgba(17, 24, 39, 0.98) 0%,
+    rgba(10, 15, 28, 0.99) 100%
+  );
+  color: #f8fafc;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.7),
+    0 0 36px rgba(56, 189, 248, 0.22);
+}
+
+[data-theme="slate"] .uc-kpi-modal-card {
+  background: linear-gradient(
+    180deg,
+    rgba(30, 41, 59, 0.98) 0%,
+    rgba(15, 23, 42, 0.99) 100%
+  );
+  color: #f8fafc;
+  border: 1px solid rgba(6, 214, 160, 0.42);
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.65),
+    0 0 36px rgba(6, 214, 160, 0.22);
+}
+
+/* Ensure Policy Guidelines button, KPI buttons, and active tab pill adapt cleanly in Midnight/Slate */
+[data-theme="midnight"] header button:last-child,
+[data-theme="slate"] header button:last-child {
+  background-color: rgba(15, 23, 42, 0.85) !important;
+  color: #f8fafc !important;
+  border-color: rgba(56, 189, 248, 0.35) !important;
+}
+
+[data-theme="midnight"] [role="tablist"],
+[data-theme="slate"] [role="tablist"] {
+  background-color: rgba(15, 23, 42, 0.85) !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+}
+
+[data-theme="midnight"] [role="tablist"] > div[aria-hidden="true"],
+[data-theme="slate"] [role="tablist"] > div[aria-hidden="true"] {
+  background-color: rgba(56, 189, 248, 0.22) !important;
+  border: 1px solid rgba(56, 189, 248, 0.45) !important;
+}
+
+[data-theme="midnight"] [role="tab"][aria-selected="true"],
+[data-theme="slate"] [role="tab"][aria-selected="true"] {
+  color: #ffffff !important;
+}
+
+/* Restore sleek glass filter tabs across Light, Midnight, and Slate */
+[role="tablist"] {
+  padding: 0.3rem !important;
+  border-radius: 12px !important;
+  gap: 0.25rem !important;
+}
+
+[data-theme="light"] [role="tablist"] {
+  background-color: #e2e8f0 !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+[data-theme="light"] [role="tablist"] > div[aria-hidden="true"] {
+  background-color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1) !important;
+}
+
+[data-theme="midnight"] [role="tablist"],
+[data-theme="slate"] [role="tablist"] {
+  background-color: rgba(15, 23, 42, 0.9) !important;
+  border: 1px solid rgba(56, 189, 248, 0.22) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4) !important;
+}
+
+[data-theme="midnight"] [role="tablist"] > div[aria-hidden="true"] {
+  background: linear-gradient(
+    135deg,
+    rgba(56, 189, 248, 0.24) 0%,
+    rgba(14, 165, 233, 0.16) 100%
+  ) !important;
+  border: 1px solid rgba(56, 189, 248, 0.5) !important;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.25) !important;
+}
+
+[data-theme="slate"] [role="tablist"] > div[aria-hidden="true"] {
+  background: linear-gradient(
+    135deg,
+    rgba(6, 214, 160, 0.24) 0%,
+    rgba(16, 185, 129, 0.16) 100%
+  ) !important;
+  border: 1px solid rgba(6, 214, 160, 0.5) !important;
+  box-shadow: 0 0 14px rgba(6, 214, 160, 0.25) !important;
+}
+
+[role="tab"] {
+  padding: 0.45rem 1rem !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  font-size: 0.84rem !important;
+  letter-spacing: 0.01em !important;
+}
+
+[data-theme="midnight"] [role="tab"][aria-selected="false"],
+[data-theme="slate"] [role="tab"][aria-selected="false"] {
+  color: #94a3b8 !important;
+}
+
+[data-theme="midnight"] [role="tab"][aria-selected="false"]:hover,
+[data-theme="slate"] [role="tab"][aria-selected="false"]:hover {
+  color: #e2e8f0 !important;
+}
+
+/* Specular top rim & refined hover depth on glass filter tabs */
+[data-theme="midnight"] [role="tablist"] > div[aria-hidden="true"] {
+  box-shadow:
+    0 0 18px rgba(56, 189, 248, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+}
+
+[data-theme="slate"] [role="tablist"] > div[aria-hidden="true"] {
+  box-shadow:
+    0 0 18px rgba(6, 214, 160, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+}
+
+[role="tab"] {
+  transition:
+    color 0.25s ease,
+    transform 0.2s ease !important;
+}
+
+[role="tab"][aria-selected="false"]:hover {
+  transform: translateY(-0.5px);
+}
+
+.uc-kpi-card > div > div:first-child,
+.uc-kpi-card > div > div:first-child * {
+  cursor: pointer !important;
+}
+
+[data-theme="midnight"] [role="dialog"] {
+  background: linear-gradient(180deg, #111827 0%, #090e1a 100%) !important;
+  color: #f8fafc !important;
+  border-color: rgba(56, 189, 248, 0.45) !important;
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.78),
+    0 0 36px rgba(56, 189, 248, 0.24) !important;
+}
+[data-theme="slate"] [role="dialog"] {
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%) !important;
+  color: #f8fafc !important;
+  border-color: rgba(6, 214, 160, 0.45) !important;
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.72),
+    0 0 36px rgba(6, 214, 160, 0.24) !important;
+}
+
+[data-theme="light"] [role="dialog"] {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25) !important;
+}
+[data-theme="light"] [role="dialog"] > div:last-child > div {
+  background-color: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+[data-theme="midnight"],
+[data-theme="slate"] {
+  --kpi-waiting: #06d6a0 !important;
+}
+
+/* Emerald green row hover highlight & accent bar in Slate mode */
+[data-theme="slate"] table tbody tr td:first-child::before {
+  background: linear-gradient(
+    90deg,
+    rgba(6, 214, 160, 0.16) 0%,
+    rgba(16, 185, 129, 0.05) 100%
+  ) !important;
+}
+
+[data-theme="slate"] table tbody tr td:first-child::after {
+  background-color: #06d6a0 !important;
+  box-shadow: 0 0 10px rgba(6, 214, 160, 0.75) !important;
+}
+
+/* Ultra-fluid wave sweep & soft liquid decay on table row hover across all themes */
+table tbody tr td:first-child::before {
+  transform: scaleX(0.965);
+  transform-origin: left center;
+  will-change: opacity, transform;
+  transition:
+    opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.72s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+table tbody tr:hover td:first-child::before {
+  opacity: 1 !important;
+  transform: scaleX(1) !important;
+}
+
+table tbody tr td:first-child::after {
+  transform: scaleY(0.2);
+  transform-origin: center center;
+  will-change: opacity, transform;
+  transition:
+    opacity 0.68s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.68s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+table tbody tr:hover td:first-child::after {
+  opacity: 1 !important;
+  transform: scaleY(1) !important;
+}
+
+/* Full-width left-to-right liquid wave sweep on table row hover */
+table tbody tr td:first-child::before {
+  transform: scaleX(0) !important;
+  transform-origin: left center !important;
+  opacity: 0 !important;
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.55s ease-out !important;
+}
+
+table tbody tr:hover td:first-child::before {
+  transform: scaleX(1) !important;
+  opacity: 1 !important;
+}
+
+/* Swift glide-in on hover + slow, persistent 0.35s lingering afterglow on mouse-leave */
+table tbody tr td:first-child::before {
+  transform: scaleX(0) !important;
+  transform-origin: left center !important;
+  opacity: 0 !important;
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+table tbody tr:hover td:first-child::before {
+  transform: scaleX(1) !important;
+  opacity: 1 !important;
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s ease-out !important;
+}
+
+table tbody tr td:first-child::after {
+  transition:
+    opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+table tbody tr:hover td:first-child::after {
+  transition:
+    opacity 0.35s ease-out,
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* Restore lingering 1.4s liquid hover wave & afterglow trail */
+table tbody tr td:first-child::before {
+  transform: scaleX(0) !important;
+  transform-origin: left center !important;
+  opacity: 0 !important;
+  transition:
+    transform 1.4s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 1.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+table tbody tr:hover td:first-child::before {
+  transform: scaleX(1) !important;
+  opacity: 1 !important;
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s ease-out !important;
+}
+
+table tbody tr td:first-child::after {
+  transition:
+    opacity 1.3s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+table tbody tr:hover td:first-child::after {
+  transition:
+    opacity 0.35s ease-out,
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
